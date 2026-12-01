@@ -3,18 +3,36 @@ import java.util.Scanner;
 import reports.Reports;
 
 public class Main {
-    String user = "";
+    static UserRole user_role = UserRole.GUEST; // start the user as a guest
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
-        System.out.println("starting"); 
 
         String inp = "";
 
         // Add new 
         while (!inp.equals("exit")) {
+            System.out.println("");
             System.out.println("Welcome to the Employee Managment System. Enter keywords to do commands.");
             
-            System.out.println("\tlogin - Login as an employee or HR head.");
+            System.out.print("Logged in as: ");
+
+            switch (user_role) {
+                case UserRole.EMPLOYEE:
+                    System.out.println("Employee");
+                    break;
+                
+                case UserRole.HR_ADMIN:
+                    System.out.println("HR Admin");
+                    break;
+            
+                default:
+                    System.out.println("Guest");
+                    break;
+            }
+
+            System.out.println("");
+
+            System.out.println("\tlogin - Login as an employee or HR head. Selecting this when logged in will log you out first.");
             System.out.println("\treports - Sign in and run payroll reports.");
             System.out.println("\texit - Exit program.");
 
@@ -22,7 +40,7 @@ public class Main {
 
             switch (inp) {
                 case "login":
-                    authenticate();
+                    login();
                     break;
 
                 case "reports":
@@ -39,11 +57,58 @@ public class Main {
         }   
         System.out.println("exited loop");
     }
+    // login system
+
+    static void login(){ // ask user for a username and password
+        // logout user
+        user_role = UserRole.GUEST;
+        Scanner scanner = new Scanner(System.in);
+        String inp = "";
+
+        System.out.println("Enter your username, or type logout to be reset to Guest.");
+
+        inp = scanner.nextLine().toLowerCase();
+        
+        System.out.println(inp);
+
+
+        // sign in as an employee: username = "employee"
+        // HR sign in: username = "hr"
+        
+        switch (inp) {
+            case "employee":
+                // mock request password
+                System.out.println("Signing in as Employee. Please enter a password.");
+                inp = scanner.nextLine().toLowerCase();
+                user_role = UserRole.EMPLOYEE;
+                System.out.println("Now logged in as Employee.");
+            break;
+            case "hr":
+                // mock request password
+                System.out.println("Signing in as HR Admin. Please enter a password.");
+                inp = scanner.nextLine().toLowerCase();
+                user_role = UserRole.HR_ADMIN;
+                System.out.println("Now logged in as HR Admin.");
+            break;
+            case "logout":
+               System.out.println("Logging out.");
+            break;
+            default:
+                System.out.println("Error: Username not recognized. Defaulting to Guest.");
+            break;
+        }
+    }
+
+    static Boolean confirmRole(UserRole role_to_check){
+        return (user_role == role_to_check);
+    }
+
 
     static void authenticate(){
         // user types either MANAGER or [employee name] and enters password "password"
         System.out.println("authentication would go here");
     }
+
 
     // ---- Payroll reports 
 
