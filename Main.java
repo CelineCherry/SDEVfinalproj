@@ -35,6 +35,8 @@ public class Main {
             System.out.println("\tlogin - Login as an employee or HR head. Selecting this when logged in will log you out first.");
             System.out.println("\treports - Sign in and run payroll reports.");
             System.out.println("\texit - Exit program.");
+            System.out.println("\tsearch - Search for employees.");
+            System.out.println("\tadd - Add a new employee (HR Admin).");
 
             inp = scanner.nextLine().toLowerCase();
 
@@ -46,7 +48,15 @@ public class Main {
                 case "reports":
                     runReportsMenu(scanner);
                     break;
-                
+
+                case "search":
+                    runSearch(scanner);
+                    break;
+
+                case "add":
+                    runAdd(scanner);
+                    break;
+
                 case "exit":
                     break;
                     
@@ -96,6 +106,22 @@ public class Main {
             default:
                 System.out.println("Error: Username not recognized. Defaulting to Guest.");
             break;
+        }
+    }
+
+    static void runSearch(Scanner scanner){
+        try (Connection connection = DriverManager.getConnection(URL, USER, PASSWORD)) {
+            EmployeeSearchConsole.run(scanner, connection, user_role);
+        } catch (SQLException e) {
+            System.out.println("Could not connect: " + e.getMessage());
+        }
+    }
+
+    static void runAdd(Scanner scanner){
+        try (Connection connection = DriverManager.getConnection(URL, USER, PASSWORD)) {
+            EmployeeInsertConsole.run(scanner, connection, user_role);
+        } catch (SQLException e) {
+            System.out.println("Could not connect: " + e.getMessage());
         }
     }
 
