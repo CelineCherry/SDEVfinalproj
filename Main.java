@@ -42,7 +42,7 @@ public class Main {
 
             switch (inp) {
                 case "login":
-                    login();
+                    login(scanner);
                     break;
 
                 case "reports":
@@ -69,10 +69,9 @@ public class Main {
     }
     // login system
 
-    static void login(){ // ask user for a username and password
+    static void login(Scanner scanner){ // ask user for a username and password
         // logout user
         user_role = UserRole.GUEST;
-        Scanner scanner = new Scanner(System.in);
         String inp = "";
 
         System.out.println("Enter your username, or type logout to be reset to Guest.");

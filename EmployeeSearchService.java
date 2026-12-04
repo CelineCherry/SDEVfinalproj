@@ -23,12 +23,19 @@ public final class EmployeeSearchService {
         public double salary;
         public String mobilePhone, emergencyContactName, emergencyContactMobile;
         public String street, city, state, zip;
+        public String jobTitles, divisions;
     }
 
     private static final String BASE_SQL =
             "SELECT e.empID, e.Fname, e.Lname, e.email, e.HireDate, e.Salary, e.SSN, "
           + "d.DOB, d.mobilePhone, d.emergencyContactName, d.emergencyContactMobile, "
-          + "a.street, c.cityName, s.abbreviation AS stateAbbr, a.zip "
+          + "a.street, c.cityName, s.abbreviation AS stateAbbr, a.zip, "
+          + "(SELECT GROUP_CONCAT(jt.job_title ORDER BY jt.job_title SEPARATOR ', ') "
+          + " FROM employee_job_titles ej JOIN job_titles jt ON jt.job_titleID = ej.job_titleID "
+          + " WHERE ej.empID = e.empID) AS jobTitles, "
+          + "(SELECT GROUP_CONCAT(dv.Name ORDER BY dv.Name SEPARATOR ', ') "
+          + " FROM employee_division ed JOIN division dv ON dv.divID = ed.divID "
+          + " WHERE ed.empid = e.empID) AS divisions "
           + "FROM employees e "
           + "LEFT JOIN demographics d ON d.empID = e.empID "
           + "LEFT JOIN addresses a ON a.empID = e.empID "
@@ -91,6 +98,8 @@ public final class EmployeeSearchService {
                     r.city = rs.getString("cityName");
                     r.state = rs.getString("stateAbbr");
                     r.zip = rs.getString("zip");
+                    r.jobTitles = rs.getString("jobTitles");
+                    r.divisions = rs.getString("divisions");
                     results.add(r);
                 }
             }
