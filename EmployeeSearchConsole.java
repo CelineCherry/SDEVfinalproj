@@ -79,6 +79,9 @@ public final class EmployeeSearchConsole {
             for (EmployeeSearchService.EmployeeRecord r : results) {
                 print(r, role);
             }
+            if (role == UserRole.HR_ADMIN) {
+                EmployeeUpdateConsole.run(scanner, connection, role, results);
+            }
         } catch (SQLException ex) {
             System.out.println("Search failed.");
             System.err.println("Database error: " + ex.getMessage());
@@ -96,6 +99,8 @@ public final class EmployeeSearchConsole {
         System.out.println("Address:    " + nz(r.street) + ", " + nz(r.city) + ", " + nz(r.state) + " " + nz(r.zip));
         System.out.println("Emergency:  " + nz(r.emergencyContactName) + " (" + nz(r.emergencyContactMobile) + ")");
         if (role == UserRole.HR_ADMIN) {
+            System.out.println("Job titles: " + nz(r.jobTitles));
+            System.out.println("Divisions:  " + nz(r.divisions));
             System.out.println("Salary:     $" + String.format("%,.2f", r.salary));
             System.out.println("SSN:        " + nz(r.ssn));
         } else {
