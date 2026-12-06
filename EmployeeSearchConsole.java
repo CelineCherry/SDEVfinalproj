@@ -88,24 +88,32 @@ public final class EmployeeSearchConsole {
         }
     }
 
+    private static final String BAR = "==================================================";
+
+    private static void row(String label, String value) {
+        System.out.println(String.format("  %-14s %s", label + ":", value));
+    }
+
     private static void print(EmployeeSearchService.EmployeeRecord r, UserRole role) {
-        System.out.println("----------------------------------------");
-        System.out.println("ID:         " + r.empID);
-        System.out.println("Name:       " + r.firstName + " " + r.lastName);
-        System.out.println("Email:      " + r.email);
-        System.out.println("Hire date:  " + r.hireDate);
-        System.out.println("DOB:        " + r.dob);
-        System.out.println("Phone:      " + nz(r.mobilePhone));
-        System.out.println("Address:    " + nz(r.street) + ", " + nz(r.city) + ", " + nz(r.state) + " " + nz(r.zip));
-        System.out.println("Emergency:  " + nz(r.emergencyContactName) + " (" + nz(r.emergencyContactMobile) + ")");
+        System.out.println("\n" + BAR);
+        System.out.println(" #" + r.empID + "  " + r.firstName + " " + r.lastName);
+        System.out.println(BAR);
+
+        System.out.println(" EMPLOYMENT");
+        row("Email", r.email);
+        row("Hire date", String.valueOf(r.hireDate));
         if (role == UserRole.HR_ADMIN) {
-            System.out.println("Job titles: " + nz(r.jobTitles));
-            System.out.println("Divisions:  " + nz(r.divisions));
-            System.out.println("Salary:     $" + String.format("%,.2f", r.salary));
-            System.out.println("SSN:        " + nz(r.ssn));
-        } else {
-            System.out.println("SSN:        " + mask(r.ssn));
+            row("Job titles", nz(r.jobTitles));
+            row("Divisions", nz(r.divisions));
+            row("Salary", "$" + String.format("%,.2f", r.salary));
         }
+
+        System.out.println("\n PERSONAL");
+        row("Date of birth", String.valueOf(r.dob));
+        row("Phone", nz(r.mobilePhone));
+        row("Address", nz(r.street) + ", " + nz(r.city) + ", " + nz(r.state) + " " + nz(r.zip));
+        row("Emergency", nz(r.emergencyContactName) + " (" + nz(r.emergencyContactMobile) + ")");
+        row("SSN", role == UserRole.HR_ADMIN ? nz(r.ssn) : mask(r.ssn));
     }
 
     private static String nz(String s) { return s == null ? "N/A" : s; }
