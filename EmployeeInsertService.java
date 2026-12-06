@@ -5,6 +5,8 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Database side of "Add new employee". Inserts into employees, addresses and demographics
@@ -25,6 +27,64 @@ public final class EmployeeInsertService {
         public BigDecimal salary;
         public String mobilePhone, emergencyContactName, emergencyContactMobile; // optional
         public String street, city, state, zip;           // state = 2-letter abbreviation
+        public int jobTitleID, divID;                      // must be existing job_titles / division rows
+    }
+
+    /** One pickable choice (an existing job title or division). */
+    public static final class Option {
+        public final int id;
+        public final String label;
+        public Option(int id, String label) { this.id = id; this.label = label; }
+    }
+
+    public List<Option> listJobTitles() throws SQLException {
+        List<Option> out = new ArrayList<>();
+        try (PreparedStatement ps = connection.prepareStatement(
+                "SELECT job_titleID, job_title FROM job_titles ORDER BY job_titleID");
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) out.add(new Option(rs.getInt(1), rs.getString(2)));
+        }
+        return out;
+    }
+
+    /**
+     * Job titles that fit a division. The DB has no division-to-title link, so we match by title name:
+     * Systems -> "software", Marketing -> "market", C-Suite -> "chief". If nothing matches
+     * (e.g. HR), all job titles are returned.
+     */
+    public List<Option> listJobTitlesForDivision(String divisionLabel) throws SQLException {
+        String d = divisionLabel == null ? "" : divisionLabel.toLowerCase();
+        String keyword = null;
+        if (d.contains("system")) keyword = "software";
+        else if (d.contains("market")) keyword = "market";
+        else if (d.contains("suite") || d.contains("exec")) keyword = "chief";
+
+        if (keyword != null) {
+            List<Option> out = new ArrayList<>();
+            try (PreparedStatement ps = connection.prepareStatement(
+                    "SELECT job_titleID, job_title FROM job_titles "
+                  + "WHERE LOWER(job_title) LIKE ? ORDER BY job_titleID")) {
+                ps.setString(1, "%" + keyword + "%");
+                try (ResultSet rs = ps.executeQuery()) {
+                    while (rs.next()) out.add(new Option(rs.getInt(1), rs.getString(2)));
+                }
+            }
+            if (!out.isEmpty()) return out;
+        }
+        return listJobTitles();
+    }
+
+    public List<Option> listDivisions() throws SQLException {
+        List<Option> out = new ArrayList<>();
+        try (PreparedStatement ps = connection.prepareStatement(
+                "SELECT divID, Name, city FROM division ORDER BY divID");
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                String name = rs.getString(2);
+                out.add(new Option(rs.getInt(1), name != null ? name : rs.getString(3)));
+            }
+        }
+        return out;
     }
 
     public boolean ssnExists(String ssn) throws SQLException {
@@ -57,6 +117,7 @@ public final class EmployeeInsertService {
             int stateID = findOrCreateState(emp.state);
             insertAddress(empID, cityID, stateID, emp);
             insertDemographics(empID, emp);
+            insertAssignments(empID, emp);
 
             connection.commit();
             return empID;
@@ -157,6 +218,21 @@ public final class EmployeeInsertService {
             ps.setString(3, e.mobilePhone);
             ps.setString(4, e.emergencyContactName);
             ps.setString(5, e.emergencyContactMobile);
+            ps.executeUpdate();
+        }
+    }
+
+    private void insertAssignments(int empID, NewEmployee e) throws SQLException {
+        try (PreparedStatement ps = connection.prepareStatement(
+                "INSERT INTO employee_job_titles (empID, job_titleID) VALUES (?, ?)")) {
+            ps.setInt(1, empID);
+            ps.setInt(2, e.jobTitleID);
+            ps.executeUpdate();
+        }
+        try (PreparedStatement ps = connection.prepareStatement(
+                "INSERT INTO employee_division (empid, divID) VALUES (?, ?)")) {
+            ps.setInt(1, empID);
+            ps.setInt(2, e.divID);
             ps.executeUpdate();
         }
     }
