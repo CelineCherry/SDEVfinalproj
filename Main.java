@@ -37,6 +37,8 @@ public class Main {
             System.out.println("\texit - Exit program.");
             System.out.println("\tsearch - Search for employees.");
             System.out.println("\tadd - Add a new employee (HR Admin).");
+            System.out.println("\tupdate - Update an employee (HR Admin).");
+            System.out.println("\tdelete - Delete an employee (HR Admin).");
 
             inp = scanner.nextLine().toLowerCase();
 
@@ -55,6 +57,18 @@ public class Main {
 
                 case "add":
                     runAdd(scanner);
+                    break;
+
+                case "update":
+                    if (requireHrAdmin()) {
+                        runSearch(scanner);
+                    }
+                    break;
+
+                case "delete":
+                    if (requireHrAdmin()) {
+                        runDelete(scanner);
+                    }
                     break;
 
                 case "exit":
@@ -122,6 +136,22 @@ public class Main {
         } catch (SQLException e) {
             System.out.println("Could not connect: " + e.getMessage());
         }
+    }
+
+    private static void runDelete(Scanner scanner) {
+        try (Connection connection = DriverManager.getConnection(URL, USER, PASSWORD)) {
+            DeleteEmployeeConsole.run(scanner, connection, user_role);
+        } catch (SQLException e) {
+            System.out.println("Could not connect: " + e.getMessage());
+        }
+    }
+
+    private static boolean requireHrAdmin() {
+        if (user_role == UserRole.HR_ADMIN) {
+            return true;
+        }
+        System.out.println("Access denied. HR Administrator privileges are required.");
+        return false;
     }
 
     static Boolean confirmRole(UserRole role_to_check){
